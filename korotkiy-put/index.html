@@ -24,9 +24,9 @@
   #game.on{display:flex}
   .top{display:flex;align-items:center;gap:10px;padding:10px 12px}
   .top .title{flex:1;text-align:center;line-height:1.2}
-  .top .title b{font-size:18px}
+  .top .title b{font-size:clamp(15px,4.6vw,18px);white-space:nowrap}
   .top .title small{display:block;color:var(--muted);font-size:13px}
-  .btn{background:var(--panel2);padding:10px 14px;border-radius:12px;font-weight:600;font-size:15px;
+  .btn{background:var(--panel2);padding:12px 14px;min-height:44px;border-radius:12px;font-weight:600;font-size:15px;
     box-shadow:0 2px 0 rgba(0,0,0,.35);transition:transform .08s,background .15s}
   .btn:hover{background:#2a3a6a}
   .btn:active{transform:translateY(2px);box-shadow:none}
