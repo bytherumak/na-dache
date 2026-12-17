@@ -424,8 +424,11 @@ function solve(L, from){
 
 /* ---------- Сохранение ---------- */
 const SAVE_KEY="korotkiy-put-v1";
-let save={stars:{}};
-try{ const s=JSON.parse(localStorage.getItem(SAVE_KEY)); if(s&&s.stars) save=s; }catch(e){}
+let save={stars:{},hinted:{}};
+try{ const s=JSON.parse(localStorage.getItem(SAVE_KEY)); if(s&&s.stars) save=s; if(!save.hinted) save.hinted={}; }catch(e){}
+const HINT_EVERY=3; // за столько пройденных уровней дают 1 подсказку
+function doneCount(){ return Object.keys(save.stars).filter(k=>save.stars[k]>0).length; }
+function hintsLeft(){ return Math.floor(doneCount()/HINT_EVERY)-Object.keys(save.hinted).length; }
 function persist(){ try{ localStorage.setItem(SAVE_KEY,JSON.stringify(save)); }catch(e){} }
 
 const CHAPTERS=[
@@ -483,6 +486,8 @@ function refresh(){
   const c=headSt().cost; $("cost").textContent=c;
   $("bUndo").disabled=hist.length<2||won;
   $("bHint").disabled=won;
+  const free=!!save.hinted[cur], left=hintsLeft();
+  $("bHint").textContent = free ? "💡" : (left>0 ? "💡 "+left : "🔒");
 }
 
 function step(nx,ny){
@@ -529,6 +534,14 @@ function finish(){
 
 function showHint(){
   if(won) return;
+  if(!save.hinted[cur]){
+    if(hintsLeft()<=0){
+      const need=HINT_EVERY-(doneCount()%HINT_EVERY);
+      $("hintline").textContent="Подсказки закончились. Пройди ещё "+need+" "+(need===1?"уровень":"уровня")+" — и получишь новую";
+      return;
+    }
+    save.hinted[cur]=true; persist(); refresh();
+  }
   const sol=solve(L,headSt());
   if(!sol) return;
   hintUsed=true; hintPath={from:headSt(),steps:sol.steps};
@@ -584,7 +597,7 @@ $("bMenu").onclick=toMenu; $("wMenu").onclick=toMenu;
 $("bUndo").onclick=undo; $("bReset").onclick=reset; $("bHint").onclick=showHint;
 $("wRetry").onclick=reset;
 $("wNext").onclick=()=>openLevel(Math.min(cur+1,LV.length-1));
-$("resetSave").onclick=()=>{ if(confirm("Сбросить все звёзды?")){ save={stars:{}}; persist(); buildMenu(); } };
+$("resetSave").onclick=()=>{ if(confirm("Сбросить все звёзды?")){ save={stars:{},hinted:{}}; persist(); buildMenu(); } };
 
 /* ---------- Звук ---------- */
 let AC=null;
