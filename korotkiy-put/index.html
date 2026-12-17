@@ -488,10 +488,10 @@ function refresh(){
 function step(nx,ny){
   if(won) return false;
   const st=headSt();
-  // шаг назад: нажали на клетку, откуда пришли
+  // шаг назад: нажали на клетку, откуда пришли (но если только что взяли ключ, вернуться — это обычный ход)
   if(hist.length>1){
     const prev=hist[hist.length-2];
-    if((nx===st.vx&&ny===st.vy&&(st.vx!==st.x||st.vy!==st.y)) || (nx===prev.x&&ny===prev.y)){
+    if((nx===st.vx&&ny===st.vy&&(st.vx!==st.x||st.vy!==st.y)) || (nx===prev.x&&ny===prev.y&&st.keys===prev.keys&&!(L.cells[ny][nx]>='1'&&L.cells[ny][nx]<='9'))){
       hist.pop(); refresh(); return true;
     }
   }
