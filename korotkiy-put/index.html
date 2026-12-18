@@ -677,14 +677,18 @@ function step(nx,ny){
   if(won) return false;
   const st=headSt();
   // Наступил на свою линию — хвост пути за этой клеткой стирается.
-  // Единственное исключение: если после этой клетки был взят ключ, это обычный ход (иначе ключ потеряется).
+  // Если после этой клетки был взят ключ, линия всё равно стирается, но ключ и стоимость пройденных шагов сохраняются.
   if(hist.length>1 && nx>=0&&ny>=0&&nx<L.w&&ny<L.h && Math.abs(nx-st.x)+Math.abs(ny-st.y)===1){
     if(nx===st.vx&&ny===st.vy&&(st.vx!==st.x||st.vy!==st.y)){ hist.pop(); refresh(); return true; }
     for(let j=hist.length-2;j>=0;j--){
       const h=hist[j];
       if(h.vx===nx&&h.vy===ny){
-        if(h.keys!==st.keys) break;
-        hist.length=j+1; refresh(); return true;
+        if(h.keys===st.keys){ hist.length=j+1; }
+        else{ // по дороге взяли ключ: линию стираем, но ключ и пройденные шаги остаются
+          const cost=st.cost+stepCost(L.cells[ny][nx]);
+          hist.length=j; hist.push({x:h.x,y:h.y,vx:h.vx,vy:h.vy,keys:st.keys,cost});
+        }
+        refresh(); return true;
       }
     }
   }
