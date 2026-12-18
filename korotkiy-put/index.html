@@ -712,7 +712,9 @@ function finish(){
   const was=save.stars[cur]||0;
   if(stars>was){ save.stars[cur]=stars; persist(); }
   $("par").textContent=par;
+  const wasLevel=cur;
   setTimeout(()=>{
+    if(!won||cur!==wasLevel) return; // успели нажать «Заново» или выйти в меню
     $("winTitle").textContent = stars===3 ? "Идеально!" : (stars===2 ? "Отлично!" : "Дошёл!");
     $("winStars").innerHTML="★".repeat(stars)+"<i>"+"★".repeat(3-stars)+"</i>";
     $("winText").textContent = stars===3
