@@ -676,16 +676,15 @@ function refresh(){
 function step(nx,ny){
   if(won) return false;
   const st=headSt();
-  // шаг назад: нажали на клетку, уже лежащую на нашем пути, — хвост пути стирается до неё.
-  // Условие: набор ключей тот же (иначе это обычный ход, например вернуться с ключом к двери) и это не портал.
-  if(hist.length>1){
-    const isPortal=nx>=0&&ny>=0&&nx<L.w&&ny<L.h&&L.cells[ny][nx]>='1'&&L.cells[ny][nx]<='9';
+  // Наступил на свою линию — хвост пути за этой клеткой стирается.
+  // Единственное исключение: если после этой клетки был взят ключ, это обычный ход (иначе ключ потеряется).
+  if(hist.length>1 && nx>=0&&ny>=0&&nx<L.w&&ny<L.h && Math.abs(nx-st.x)+Math.abs(ny-st.y)===1){
     if(nx===st.vx&&ny===st.vy&&(st.vx!==st.x||st.vy!==st.y)){ hist.pop(); refresh(); return true; }
-    if(!isPortal&&Math.abs(nx-st.x)+Math.abs(ny-st.y)===1){
-      for(let j=0;j<hist.length-1;j++){
-        if(hist[j].x===nx&&hist[j].y===ny&&hist[j].keys===st.keys&&hist[j].vx===nx&&hist[j].vy===ny){
-          hist.length=j+1; refresh(); return true;
-        }
+    for(let j=hist.length-2;j>=0;j--){
+      const h=hist[j];
+      if(h.vx===nx&&h.vy===ny){
+        if(h.keys!==st.keys) break;
+        hist.length=j+1; refresh(); return true;
       }
     }
   }
@@ -751,10 +750,10 @@ let dragging=false, dragOff=[0,0];
    а не тянут фишку обратно к клетке входа. */
 function drive(e){
   const [fx,fy]=cellAt(e);
-  const before=hist.length;
+  const hb=headSt();
   walkTo(fx+dragOff[0],fy+dragOff[1]);
   const h=headSt();
-  if(hist.length>before && (h.x!==h.vx||h.y!==h.vy) && !won) dragOff=[h.x-fx,h.y-fy];
+  if(h!==hb && (h.x!==h.vx||h.y!==h.vy) && !won) dragOff=[h.x-fx,h.y-fy];
 }
 cv.addEventListener("pointerdown",e=>{
   if(!L) return; dragging=true; dragOff=[0,0]; cv.setPointerCapture(e.pointerId); audioInit();
