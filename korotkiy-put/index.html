@@ -740,12 +740,21 @@ function cellAt(ev){
   const x=Math.floor((ev.clientX-r.left-geo.ox)/geo.s), y=Math.floor((ev.clientY-r.top-geo.oy)/geo.s);
   return [x,y];
 }
-let dragging=false;
+let dragging=false, dragOff=[0,0];
+/* После портала палец «начинает заново»: его сдвиги считаются от выходного портала,
+   а не тянут фишку обратно к клетке входа. */
+function drive(e){
+  const [fx,fy]=cellAt(e);
+  const before=hist.length;
+  walkTo(fx+dragOff[0],fy+dragOff[1]);
+  const h=headSt();
+  if(hist.length>before && (h.x!==h.vx||h.y!==h.vy) && !won) dragOff=[h.x-fx,h.y-fy];
+}
 cv.addEventListener("pointerdown",e=>{
-  if(!L) return; dragging=true; cv.setPointerCapture(e.pointerId); audioInit();
-  const [x,y]=cellAt(e); walkTo(x,y);
+  if(!L) return; dragging=true; dragOff=[0,0]; cv.setPointerCapture(e.pointerId); audioInit();
+  drive(e);
 });
-cv.addEventListener("pointermove",e=>{ if(dragging){ const [x,y]=cellAt(e); walkTo(x,y);} });
+cv.addEventListener("pointermove",e=>{ if(dragging) drive(e); });
 const endDrag=()=>{dragging=false};
 cv.addEventListener("pointerup",endDrag); cv.addEventListener("pointercancel",endDrag);
 /* Если палец «перепрыгнул» через клетку, догоняем по прямой. */
@@ -759,6 +768,7 @@ function walkTo(x,y){
     if(!step(nx,ny)) return;
     if(won) return;
     if(hist.length>1 && headSt().x===st.x && headSt().y===st.y) return;
+    { const h=headSt(); if(h.x!==h.vx||h.y!==h.vy) return; } // вошли в портал — дальше от выхода
   }
 }
 window.addEventListener("keydown",e=>{
