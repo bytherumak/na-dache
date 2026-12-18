@@ -676,11 +676,17 @@ function refresh(){
 function step(nx,ny){
   if(won) return false;
   const st=headSt();
-  // шаг назад: нажали на клетку, откуда пришли (но если только что взяли ключ, вернуться — это обычный ход)
+  // шаг назад: нажали на клетку, уже лежащую на нашем пути, — хвост пути стирается до неё.
+  // Условие: набор ключей тот же (иначе это обычный ход, например вернуться с ключом к двери) и это не портал.
   if(hist.length>1){
-    const prev=hist[hist.length-2];
-    if((nx===st.vx&&ny===st.vy&&(st.vx!==st.x||st.vy!==st.y)) || (nx===prev.x&&ny===prev.y&&st.keys===prev.keys&&!(L.cells[ny][nx]>='1'&&L.cells[ny][nx]<='9'))){
-      hist.pop(); refresh(); return true;
+    const isPortal=nx>=0&&ny>=0&&nx<L.w&&ny<L.h&&L.cells[ny][nx]>='1'&&L.cells[ny][nx]<='9';
+    if(nx===st.vx&&ny===st.vy&&(st.vx!==st.x||st.vy!==st.y)){ hist.pop(); refresh(); return true; }
+    if(!isPortal&&Math.abs(nx-st.x)+Math.abs(ny-st.y)===1){
+      for(let j=0;j<hist.length-1;j++){
+        if(hist[j].x===nx&&hist[j].y===ny&&hist[j].keys===st.keys&&hist[j].vx===nx&&hist[j].vy===ny){
+          hist.length=j+1; refresh(); return true;
+        }
+      }
     }
   }
   const n=tryStep(L,st,nx,ny);
